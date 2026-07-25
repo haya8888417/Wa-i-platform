@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wa'i Platform - Islamic Guidance & Resources</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+    <!-- International Phone Input CSS & JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@23.0.12/build/css/intlTelInput.css">
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@23.0.12/build/js/intlTelInput.min.js"></script>
+<style>
+    .custom-bg-mosque {
+        /* Adds a dark overlay so your text stays easily readable over the picture */
+        background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.80), rgba(175, 224, 129, 0.39)), 
+                          url('background.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col pb-16 md:pb-0">
+
+    <!-- ==================== LANDING / AUTH VIEW ==================== -->
+    <div id="view-landing" class="flex-1 flex flex-col custom-bg-mosque text-white min-h-screen">
+        <header class="p-6 flex justify-between items-center border-b border-slate-800/60 backdrop-blur-md">
+            <div class="flex items-center gap-3">
+                <img src="logo.png" alt="Wa'i Logo" class="h-10 w-10 object-contain rounded-full bg-white p-0.5">
+                <span class="font-extrabold text-xl tracking-tight text-white">Wa'i Platform</span>
+            </div>
+        </header>
+
+        <section class="flex-1 flex items-center justify-center p-6 text-center">
+            <div class="max-w-xl space-y-6">
+                <span class="px-3 py-1 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 rounded-full text-xs font-bold tracking-wider uppercase">
+                    Authentic Islamic Knowledge & Community
+                </span>
+                <h1 class="text-4xl md:text-5xl font-black leading-tight">Welcome to Wa'i</h1>
+                <p class="text-slate-300 text-base md:text-lg">
+                    Access verified Islamic resources, consult registered Pious guides, and stay connected with local prayer schedules.
+                </p>
+
+                <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-700/80 shadow-2xl backdrop-blur space-y-4 max-w-md mx-auto">
+                    <p class="text-xs font-bold text-slate-400 uppercase">Sign in to enter</p>
+                    <button id="btn-login-google" class="w-full flex items-center justify-center gap-3 bg-white text-slate-800 hover:bg-slate-100 font-bold py-3 px-4 rounded-xl transition text-sm shadow">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+                        Continue with Google
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== MAIN DASHBOARD VIEW ==================== -->
+    <div id="view-dashboard" class="hidden flex-1 flex flex-col min-h-screen">
+        
+        <!-- Desktop / Mobile Top Nav -->
+        <header class="bg-slate-900 text-white px-6 py-3.5 flex justify-between items-center sticky top-0 z-40 shadow-md">
+            <div class="flex items-center gap-3">
+                <img src="logo.png" alt="Wa'i Logo" class="h-8 w-8 object-contain rounded-full bg-white p-0.5">
+                <span class="font-extrabold text-lg tracking-tight">Wa'i</span>
+                <div id="user-badges-container" class="flex gap-1.5 ml-2"></div>
+            </div>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-300">
+                <button onclick="switchTab('feed')" class="hover:text-emerald-400 transition tab-btn" id="nav-feed">Feed</button>
+                <button onclick="switchTab('pious')" class="hover:text-emerald-400 transition tab-btn" id="nav-pious">Pious Guides</button>
+                <button onclick="switchTab('learn')" class="hover:text-emerald-400 transition tab-btn" id="nav-learn">Learn More</button>
+                <button onclick="switchTab('profile')" class="hover:text-emerald-400 transition tab-btn" id="nav-profile">Profile</button>
+            </nav>
+
+            <button id="btn-logout" class="text-xs font-bold text-red-400 hover:text-red-300 bg-red-950/50 border border-red-800 px-3 py-1.5 rounded-lg transition">
+                Log Out
+            </button>
+        </header>
+
+        <!-- Dynamic Prayer Bar (Can be toggled) -->
+        <div id="prayer-banner" class="bg-emerald-900 text-emerald-100 px-6 py-3 text-xs flex flex-wrap justify-between items-center border-b border-emerald-800 shadow-inner">
+            <div class="flex items-center gap-2 font-bold">
+                <span>🕌 Prayer Times (Local):</span>
+                <span id="prayer-next-countdown" class="text-amber-300 bg-emerald-950 px-2 py-0.5 rounded">Calculating...</span>
+            </div>
+            <div id="prayer-list" class="flex gap-3 md:gap-6 font-medium text-slate-200 mt-1 md:mt-0 overflow-x-auto">
+                <div>Fajr: <span id="t-fajr" class="font-bold text-white">--:--</span></div>
+                <div>Dhuhr: <span id="t-dhuhr" class="font-bold text-white">--:--</span></div>
+                <div>Asr: <span id="t-asr" class="font-bold text-white">--:--</span></div>
+                <div>Maghrib: <span id="t-maghrib" class="font-bold text-white">--:--</span></div>
+                <div>Isha: <span id="t-isha" class="font-bold text-white">--:--</span></div>
+            </div>
+        </div>
+
+        <!-- APP PAGES (TABS) -->
+        <main class="max-w-5xl mx-auto w-full p-6 flex-1">
+            
+<!-- ==================== PAGE 1: FEED ==================== -->
+<div id="page-feed" class="space-y-6">
+
+    <!-- ATTACHER DRIVE LINK PANEL -->
+    <div id="attacher-upload-box" class="hidden bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-5 max-w-xl mx-auto">
+        <div class="flex items-center gap-3 border-b pb-3">
+            <span class="text-2xl">🔗</span>
+            <div>
+                <h3 class="font-extrabold text-slate-800 text-lg">Share Google Drive Resource</h3>
+                <p class="text-xs text-slate-500">Paste a viewable link from Google Drive to publish to the feed.</p>
+            </div>
+        </div>
+
+        <div class="space-y-4">
+            <!-- Resource Title -->
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Resource Title</label>
+                <input id="upload-title" type="text" placeholder="e.g., Fiqh Basics Summary PDF..." class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+            </div>
+
+            <!-- Drive URL Input -->
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Google Drive Link</label>
+                <input id="upload-drive-url" type="url" placeholder="https://drive.google.com/file/d/..." class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                <span class="text-[11px] text-slate-400 mt-1 block">💡 Ensure link sharing in Drive is set to <b>"Anyone with the link"</b>.</span>
+            </div>
+
+            <!-- Submit Button -->
+            <button id="btn-upload-submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm transition shadow-md">
+                Publish Resource Link
+            </button>
+        </div>
+    </div>
+
+    <!-- RECENT ATTACHMENTS FEED -->
+    <div class="max-w-2xl mx-auto space-y-3">
+        <h3 class="font-extrabold text-slate-800 text-lg">Community Resources</h3>
+        <!-- This container was missing! -->
+        <div id="attachments-feed" class="space-y-3"></div>
+    </div>
+
+</div>
+            <!-- PAGE 2: PIOUS GUIDES -->
+            <div id="page-pious" class="hidden space-y-4">
+                <div class="space-y-1">
+                    <h2 class="text-xl font-bold text-slate-800">Pious Guides Directory</h2>
+                    <p class="text-slate-500 text-sm">Reach out directly to verified guides for Islamic advice.</p>
+                </div>
+                <div id="pious-directory" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- PAGE 3: LEARN MORE -->
+            <div id="page-learn" class="hidden space-y-6">
+                <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-2xl font-extrabold text-slate-800">About Wa'i Platform</h2>
+                    <p class="text-slate-600 leading-relaxed text-sm">
+                        Wa'i Platform is engineered to bridge authentic Islamic knowledge with everyday modern accessibility. It connects community members directly with verified scholars and guides while serving as a secure hub for educational attachments.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t">
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <span class="text-2xl">📖</span>
+                            <h4 class="font-bold text-slate-800 mt-2 text-sm">Verified Files</h4>
+                            <p class="text-xs text-slate-500 mt-1">Attachments are published exclusively by approved attachers.</p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <span class="text-2xl">🤝</span>
+                            <h4 class="font-bold text-slate-800 mt-2 text-sm">Direct Contact</h4>
+                            <p class="text-xs text-slate-500 mt-1">Seamless 1-on-1 contact with available guides via WhatsApp.</p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <span class="text-2xl">⚡</span>
+                            <h4 class="font-bold text-slate-800 mt-2 text-sm">Smart Tools</h4>
+                            <p class="text-xs text-slate-500 mt-1">Built-in local prayer calculations and role permissions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 4: PROFILE & SETTINGS -->
+            <div id="page-profile" class="hidden space-y-6">
+    <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6 max-w-xl mx-auto">
+        <h2 class="text-xl font-extrabold text-slate-800 border-b pb-3">Edit Profile</h2>
+        
+        <div class="space-y-5">
+            <!-- Profile Picture Section -->
+            <div class="flex items-center gap-4">
+                <img id="profile-avatar-preview" src="https://via.placeholder.com/150" alt="Avatar" class="w-20 h-20 rounded-full object-cover border-2 border-emerald-500 shadow">
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500 uppercase">Profile Photo</label>
+                    <input id="input-avatar-file" type="file" accept="image/*" class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                </div>
+            </div>
+
+            <!-- Full Name -->
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Full Name</label>
+                <input id="input-display-name" type="text" placeholder="Your name..." class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+            </div>
+
+            <!-- Smart Malaysian Phone Input -->
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">WhatsApp Contact Number</label>
+                <div class="w-full">
+                    <input id="input-phone" type="tel" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm">
+                </div>
+                <span id="phone-validation-msg" class="text-[11px] text-slate-400 mt-1 block">Formats automatically for Malaysia (+60)</span>
+            </div>
+
+            <!-- Bio / Description -->
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">About / Bio</label>
+                <textarea id="input-bio" rows="3" placeholder="Share a short intro or areas of knowledge..." class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+
+            <!-- Save Action -->
+            <button id="btn-save-profile" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm transition shadow-md">
+                Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+        </main>
+
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900 border-t border-slate-800 flex justify-around py-3 text-slate-400 text-[10px] font-bold z-50">
+            <button onclick="switchTab('feed')" class="flex flex-col items-center gap-1 hover:text-emerald-400"><span>🏠</span>Feed</button>
+            <button onclick="switchTab('pious')" class="flex flex-col items-center gap-1 hover:text-emerald-400"><span>🤝</span>Guides</button>
+            <button onclick="switchTab('learn')" class="flex flex-col items-center gap-1 hover:text-emerald-400"><span>📖</span>Learn</button>
+            <button onclick="switchTab('profile')" class="flex flex-col items-center gap-1 hover:text-emerald-400"><span>👤</span>Profile</button>
+        </nav>
+    </div>
+
+    <!-- JS Logic -->
+<!-- JS Logic -->
+    <script>
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyAMCKIOQz9qjGaH0hacpHQOOolK7zJ4SMI",
+            authDomain: "wa-i-platform.firebaseapp.com",
+            databaseURL: "https://wa-i-platform-default-rtdb.firebaseio.com",
+            projectId: "wa-i-platform",
+            storageBucket: "wa-i-platform.firebasestorage.app",
+            messagingSenderId: "302571737381",
+            appId: "1:302571737381:web:66199076cffeffdac10acc",
+            measurementId: "G-Q69FMH6XB1"
+        };
+        firebase.initializeApp(firebaseConfig);
+
+        const auth = firebase.auth();
+        const db = firebase.database();
+        const storage = firebase.storage();
+
+        let currentUser = null;
+
+        // AUTH HANDLERS
+        document.getElementById('btn-login-google').addEventListener('click', () => {
+            auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        });
+        document.getElementById('btn-logout').addEventListener('click', () => auth.signOut());
+
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                currentUser = user;
+                document.getElementById('view-landing').classList.add('hidden');
+                document.getElementById('view-dashboard').classList.remove('hidden');
+                loadUserData(user);
+                fetchPrayerTimes();
+                listenToFeed();
+                listenToPious();
+            } else {
+                document.getElementById('view-landing').classList.remove('hidden');
+                document.getElementById('view-dashboard').classList.add('hidden');
+            }
+        });
+
+        // TAB SWITCHER
+        function switchTab(tab) {
+            ['feed', 'pious', 'learn', 'profile'].forEach(t => {
+                document.getElementById(`page-${t}`).classList.add('hidden');
+            });
+            document.getElementById(`page-${tab}`).classList.remove('hidden');
+        }
+
+        // PRAYER TIMES API INTEGRATION
+        function fetchPrayerTimes() {
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=2`)
+                        .then(res => res.json())
+                        .then(data => {
+                            const t = data.data.timings;
+                            document.getElementById('t-fajr').innerText = t.Fajr;
+                            document.getElementById('t-dhuhr').innerText = t.Dhuhr;
+                            document.getElementById('t-asr').innerText = t.Asr;
+                            document.getElementById('t-maghrib').innerText = t.Maghrib;
+                            document.getElementById('t-isha').innerText = t.Isha;
+                            document.getElementById('prayer-next-countdown').innerText = "Live Schedule Active";
+                        }).catch(() => {
+                            document.getElementById('prayer-next-countdown').innerText = "Location Error";
+                        });
+                });
+            }
+        }
+
+        // LOAD USER & PROFILE
+        function loadUserData(user) {
+            db.ref('users/' + user.uid).on('value', snap => {
+                const data = snap.val() || {};
+                if (data.isAttacher || data.isAdmin) {
+                    document.getElementById('attacher-upload-box').classList.remove('hidden');
+                }
+                document.getElementById('input-phone').value = data.phone || '';
+                document.getElementById('input-bio').value = data.bio || '';
+            });
+        }
+
+        document.getElementById('btn-save-profile').addEventListener('click', () => {
+            if (!currentUser) return;
+            db.ref('users/' + currentUser.uid).update({
+                phone: document.getElementById('input-phone').value,
+                bio: document.getElementById('input-bio').value
+            }).then(() => alert('Profile saved!'));
+        });
+
+        // FEED & DIRECTORY LISTENERS
+        function listenToFeed() {
+            db.ref('attachments').on('value', snap => {
+                const feed = document.getElementById('attachments-feed');
+                if (!feed) return;
+                feed.innerHTML = '';
+                if (!snap.exists()) {
+                    feed.innerHTML = `<div class="p-6 text-center text-slate-400 bg-white rounded-2xl border text-sm">No attachments shared yet.</div>`;
+                    return;
+                }
+                snap.forEach(c => {
+                    const item = c.val();
+                    feed.innerHTML = `
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 flex justify-between items-center">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">${item.title}</h4>
+                                <p class="text-xs text-slate-400">By ${item.uploadedBy}</p>
+                            </div>
+                            <a href="${item.fileUrl}" target="_blank" class="bg-emerald-50 text-emerald-700 font-bold text-xs px-3 py-2 rounded-lg border border-emerald-200">View Resource</a>
+                        </div>
+                    ` + feed.innerHTML;
+                });
+            });
+        }
+
+        function listenToPious() {
+            db.ref('users').on('value', snap => {
+                const dir = document.getElementById('pious-directory');
+                if (!dir) return;
+                dir.innerHTML = '';
+                snap.forEach(c => {
+                    const u = c.val();
+                    if (u.isPious) {
+                        dir.innerHTML += `
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
+                                <h4 class="font-bold text-slate-800 text-sm">${u.name}</h4>
+                                <p class="text-xs text-slate-500">${u.bio || 'Available for guidance.'}</p>
+                                ${u.phone ? `<a href="https://wa.me/${u.phone.replace(/[^0-9]/g, '')}" target="_blank" class="block text-center bg-emerald-600 text-white font-bold text-xs py-2 rounded-xl mt-2">Contact via WhatsApp</a>` : ''}
+                            </div>
+                        `;
+                    }
+                });
+            });
+        }
+
+        // ==================== ATTACHER GOOGLE DRIVE HANDLER ====================
+        document.getElementById('btn-upload-submit').addEventListener('click', () => {
+            const titleInput = document.getElementById('upload-title');
+            const urlInput = document.getElementById('upload-drive-url');
+            
+            const title = titleInput.value.trim();
+            const rawUrl = urlInput.value.trim();
+
+            if (!title || !rawUrl) {
+                return alert('Please fill in both the title and the Google Drive link!');
+            }
+
+            // Extract Google Drive File ID
+            let finalUrl = rawUrl;
+            const match = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+
+            if (match && match[1]) {
+                finalUrl = `https://drive.google.com/uc?export=download&id=${match[1]}`;
+            } else if (!rawUrl.includes('drive.google.com')) {
+                return alert('Invalid link. Please paste a valid Google Drive file URL.');
+            }
+
+            // Save to Realtime Database
+            db.ref('attachments').push({
+                title: title,
+                fileUrl: finalUrl,
+                uploadedBy: (currentUser && currentUser.displayName) ? currentUser.displayName : "Wa'i Attacher",
+                timestamp: Date.now()
+            }).then(() => {
+                titleInput.value = '';
+                urlInput.value = '';
+                alert('Resource link successfully published!');
+            }).catch(err => {
+                alert('Error publishing resource: ' + err.message);
+            });
+        });
+    </script>
+</body>
+</html>
